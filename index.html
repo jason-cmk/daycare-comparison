@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daycare Cost Comparison</title>
+<meta name="claude:search" content="A comparison of three early learning centres: Little People, Dreamcatchers and Reach for the Stars. Switch between 3, 4 and 5 days a week to see first-year, second-year and two-year costs as bars and tables. Also compares hours, minimum bookings, promotions, annual leave policies and questions to ask. Styled like a newspaper graphics page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a calm money comparison for a parent
+   IDEA a newspaper graphics-desk page comparing three options
+   PICTURE horizontal cost bars per centre, switchable by days a week
+   COLOUR pale pink ground, ink, teal lead, claret accent
+   TYPE Libre Franklin 800 display + Libre Franklin text
+   LAYOUT finding and day switch on top, bars full width, then tables; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f4ebe7);--mute:light-dark(#5c4f4a,#bcaea8);--rule:light-dark(#e8b9ad,#4a3a34);--panel:light-dark(#fff1ec,#271d19);--teal:light-dark(#0d7680,#3fb3bd);--claret:light-dark(#990f3d,#f0688f);--tint:light-dark(#9ccbcf,#2d5a5f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+h1,h2{font-weight:800;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,5vw,48px)}
+h2{font-size:clamp(22px,3vw,28px);margin-bottom:14px}
+p{margin:0 0 12px;max-width:68ch}
+.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-top:6px solid var(--ink)}
+.lede{font-size:clamp(17px,2vw,20px);margin-top:14px;max-width:60ch}
+.lede b{color:var(--teal)}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:24px 0 6px}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg button{font:700 16px "Libre Franklin",sans-serif;min-height:44px;padding:0 20px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline:3px solid var(--claret);outline-offset:-5px}
+.meta{color:var(--mute);font-size:14px}
+</style>
+<header class="band top">
+  <div class="wrap">
+    <h1>Daycare comparison: what each centre really costs</h1>
+    <p class="lede" id="lede"></p>
+    <div class="ctl">
+      <span class="meta">Days a week, 8am to 4pm:</span>
+      <div class="seg" role="group" aria-label="Days per week">
+        <button id="d3" data-d="3" aria-pressed="false">3 days</button>
+        <button id="d4" data-d="4" aria-pressed="true">4 days</button>
+        <button id="d5" data-d="5" aria-pressed="false">5 days</button>
+      </div>
+    </div>
+    <p class="meta">Child starts at 10 months, so under-3 fees apply for the whole two years.</p>
+  </div>
+</header>
+
+<style>
+.chart{display:grid;gap:22px;margin-top:4px}
+.co h3{font-size:18px;font-weight:800;margin:0 0 6px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.co h3 .num{font-weight:800}
+.co.win h3 .num{color:var(--teal)}
+.row{display:grid;grid-template-columns:5.5em minmax(0,1fr) 5.8em;align-items:center;gap:10px;font-size:14px;margin:4px 0}
+.row .lab{color:var(--mute)}
+.track{height:18px;background:var(--panel);border-radius:2px;overflow:hidden}
+.bar{height:100%;background:var(--tint);transition:width .5s ease}
+.row.y2 .bar{background:var(--teal)}
+.co.win .tag{font-size:13px;font-weight:700;color:var(--bg);background:var(--teal);padding:2px 8px;border-radius:999px;margin-left:8px;vertical-align:2px}
+.row .v{text-align:right}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin-top:28px}
+.stat{background:var(--bg);padding:14px 16px}
+.stat b{display:block;font-size:clamp(24px,3.4vw,32px);font-weight:800;letter-spacing:-.02em}
+.stat span{font-size:14px;color:var(--mute)}
+</style>
+<section class="band" style="padding-top:8px">
+  <div class="wrap">
+    <h2 id="charth">Two-year cost by centre</h2>
+    <div class="chart" id="chart"></div>
+    <div class="stats" id="stats"></div>
+  </div>
+</section>
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+thead th{border-bottom:2px solid var(--ink);font-weight:800}
+td.r,th.r{text-align:right}
+tbody th{font-weight:700}
+.alt{background:var(--panel)}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td,.stack tbody th{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack tbody th{padding-inline-start:0;font-size:17px;font-weight:800}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mute);font-size:13px}}
+</style>
+<section class="band alt">
+  <div class="wrap">
+    <h2>Cost at every booking level</h2>
+    <p>Little People is cheapest at 4 and 5 days over two years. At 3 days the three centres finish within about $400 of each other.</p>
+    <div class="scroll">
+      <table id="all">
+        <thead><tr><th>Days</th><th>Centre</th><th class="r">Weekly fee</th><th class="r">Year 1</th><th class="r">Year 2</th><th class="r">Two years</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>How the centres differ</h2>
+    <table class="stack">
+      <thead><tr><th></th><th>Little People</th><th>Dreamcatchers</th><th>Reach for the Stars</th></tr></thead>
+      <tbody>
+        <tr><th>Opening hours</th><td>7:30am–5:30pm</td><td>7:00am–6:00pm</td><td>7:30am–6:00pm</td></tr>
+        <tr><th>Day type for 8am–4pm</th><td>Medium day (8 hours exactly)</td><td>Full day (short day is only 9am–3:30pm)</td><td>Full day (7-hour day is only 8:30am–3:30pm)</td></tr>
+        <tr><th>How fees work</th><td>Flat weekly fee</td><td>Per day; a full week (5 days) costs the same as 4</td><td>Weekly fee by days booked</td></tr>
+        <tr><th>Minimum booking</th><td>Not stated</td><td>3 days a week</td><td>2 days, at least 7 hours a day</td></tr>
+        <tr><th>Fees effective</th><td>1 December 2026</td><td>18 January 2027</td><td>Not stated</td></tr>
+        <tr><th>Promotion</th><td>Half price for 2 months</td><td>Half price for 6 months</td><td>3 months free in year one</td></tr>
+        <tr><th>Enrolment fee</th><td>$50</td><td>$50, non-refundable</td><td>Not stated</td></tr>
+        <tr><th>Food</th><td>3 meals, hot lunch</td><td>Morning tea, lunch, afternoon tea</td><td>Not stated</td></tr>
+        <tr><th>Nappies and formula</th><td>Not included</td><td>Not stated</td><td>Not stated</td></tr>
+        <tr><th>Notice to leave or change</th><td>3 weeks</td><td>Not stated</td><td>Not stated</td></tr>
+        <tr><th>Over-3 fee (4 days)</th><td><span class="num">$200/week</span></td><td><span class="num">$188/week</span> (<span class="num">$225</span> for 5)</td><td>Not stated</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>Annual leave and other absences</h2>
+    <p>Each policy is worth about $530–$560 a year at 4 days. What differs is when it starts and how flexible it is.</p>
+    <table class="stack">
+      <thead><tr><th></th><th>Little People</th><th>Dreamcatchers</th><th>Reach for the Stars</th></tr></thead>
+      <tbody>
+        <tr><th>Discount</th><td>2 weeks free</td><td>Up to 3 weeks at 50% off</td><td>3 weeks at 50% off</td></tr>
+        <tr><th>Starts</th><td>After 52 weeks</td><td>After 3 months</td><td>From the start</td></tr>
+        <tr><th>Yearly value at 4 days</th><td class="num">$560</td><td class="num">$540</td><td class="num">about $534</td></tr>
+        <tr><th>Notice</th><td>Let the centre know</td><td>2 weeks, with a leave form</td><td>2 weeks, in writing</td></tr>
+        <tr><th>Taken as</th><td>Blocks of at least 1 week</td><td>Full weeks only</td><td>Pro-rata days (12 days at 4 days a week)</td></tr>
+        <tr><th>Resets</th><td>Each enrolment anniversary</td><td>From the child's start date</td><td>Each calendar year</td></tr>
+        <tr><th>Catches</th><td>Nothing off in year one. A Christmas closure uses up the 2 weeks.</td><td>Only for full-time children. Leave during the promotion saves half of a halved fee.</td><td>Account must be up to date. No more than 3 weeks away in a row.</td></tr>
+        <tr><th>Public holidays</th><td>Charged (flat weekly fee)</td><td>Not stated</td><td>Charged if on a booked day</td></tr>
+        <tr><th>Sick days</th><td>Charged (flat weekly fee)</td><td>Charged (no discount stated)</td><td>Charged at the normal daily fee</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:20px 48px}
+.two h3{font-size:18px;font-weight:800;margin:0 0 6px}
+ul{margin:0 0 18px;padding-left:1.2em}
+li{margin:4px 0}
+footer{border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
+</style>
+<section class="band">
+  <div class="wrap two">
+    <div>
+      <h2>Questions to ask</h2>
+      <h3>All three</h3>
+      <ul><li>Is there a minimum stay to keep the promotion, and is it repaid if we leave early?</li><li>Are fees likely to rise in the next year?</li></ul>
+      <h3>Little People</h3>
+      <ul><li>Are the 2 weeks of annual leave fully free?</li><li>Is there a charge if we pick up after 4pm on a medium day?</li><li>Do you close over Christmas?</li></ul>
+      <h3>Dreamcatchers</h3>
+      <ul><li>Do you charge for public holidays and Christmas closure?</li><li>Does 3 or 4 days count as full time for the leave discount?</li><li>What does "session booking must be for 5 days" mean?</li><li>How much notice is needed to leave, and are nappies included?</li></ul>
+      <h3>Reach for the Stars</h3>
+      <ul><li>What is the enrolment fee and notice period?</li><li>What are the fees from age 3?</li><li>What food is included, and are nappies included?</li></ul>
+    </div>
+    <div>
+      <h2>How the costs were worked out</h2>
+      <ul>
+        <li>Under-3 fees throughout, since the child starts at 10 months.</li>
+        <li>52 weeks paid each year, at today's fees. Months count as 4.33 weeks.</li>
+        <li>2 weeks of planned holiday a year, taken after any promotion ends.</li>
+        <li>Little People: half price for about 8.7 weeks; no leave discount in year one, 2 free weeks from year two.</li>
+        <li>Dreamcatchers: half price for 26 weeks; 2 weeks at 50% off each year.</li>
+        <li>Reach for the Stars: 13 weeks free; 2 weeks at 50% off each year.</li>
+        <li>The $50 enrolment fee is included for Little People and Dreamcatchers. Reach for the Stars hasn't stated one.</li>
+        <li>Not included: fee rises, odd sick days, nappies and formula.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+<footer class="band" style="padding-block:20px"><div class="wrap">All figures are estimates from each centre's printed fee schedule, in NZ dollars.</div></footer>
+
+<script>
+{
+const C=[{n:"Little People",k:"lp"},{n:"Dreamcatchers",k:"dc"},{n:"Reach for the Stars",k:"rs",note:" + enrolment fee"}];
+const D={
+3:{lp:[250,11967,12500],dc:[270,10310,13770],rs:[273,10374,13923]},
+4:{lp:[280,13397,14000],dc:[360,13730,18360],rs:[356,13528,18156]},
+5:{lp:[310,14827,15500],dc:[360,13730,18360],rs:[377,14326,19227]}};
+const L={
+3:"At 3 days a week, <b>all three centres cost about the same over two years</b>. Dreamcatchers and Reach for the Stars are about $1,600 cheaper in year one.",
+4:"At 4 days a week, <b>Little People is about $4,300–$4,700 cheaper over two years</b>. Year one is close at all three because of the promotions.",
+5:"At 5 days a week, <b>Dreamcatchers is cheapest in year one</b> because the 5th day is free. Little People is still about $1,760 cheaper over two years."};
+const $=n=>"$"+n.toLocaleString("en-NZ");
+const chart=document.getElementById("chart"),stats=document.getElementById("stats"),lede=document.getElementById("lede");
+const btns=[...document.querySelectorAll(".seg button")];
+function render(d){
+  const set=D[d],tot=C.map(c=>set[c.k][1]+set[c.k][2]),max=Math.max(...C.map(c=>Math.max(set[c.k][1],set[c.k][2]))),best=Math.min(...tot);
+  lede.innerHTML=L[d];
+  chart.innerHTML=C.map((c,i)=>{const v=set[c.k],w=tot[i]===best;
+    return `<div class="co${w?" win":""}"><h3><span>${c.n}${w?'<span class="tag">Cheapest</span>':""}</span><span class="num">${$(tot[i])}${c.note||""}</span></h3>
+    <div class="row"><span class="lab">Year 1</span><div class="track"><div class="bar" style="width:${v[1]/max*100}%"></div></div><span class="v num">${$(v[1])}</span></div>
+    <div class="row y2"><span class="lab">Year 2</span><div class="track"><div class="bar" style="width:${v[2]/max*100}%"></div></div><span class="v num">${$(v[2])}</span></div></div>`}).join("");
+  const y1=C.map(c=>set[c.k][1]),y1b=Math.min(...y1),y1c=C[y1.indexOf(y1b)].n;
+  const bi=tot.indexOf(best),gap=Math.max(...tot)-best;
+  stats.innerHTML=[[$(best),`Cheapest two years: ${C[bi].n}`],[$(gap),"Gap to the most expensive"],[$(y1b),`Cheapest year one: ${y1c}`],[$(Math.round(best/24)),"About a month, cheapest centre"]].map(s=>`<div class="stat"><b class="num">${s[0]}</b><span>${s[1]}</span></div>`).join("");
+  btns.forEach(b=>b.setAttribute("aria-pressed",b.dataset.d==d));
+  try{localStorage.setItem("dc-days",d)}catch(e){}
+}
+btns.forEach(b=>b.addEventListener("click",()=>render(b.dataset.d)));
+document.querySelector("#all tbody").innerHTML=[3,4,5].map(d=>{const set=D[d],tot=C.map(c=>set[c.k][1]+set[c.k][2]),best=Math.min(...tot);
+  return C.map((c,i)=>{const v=set[c.k];return `<tr${i==0?' style="border-top:2px solid var(--ink)"':""}><td>${i==0?d+" days":""}</td><td${tot[i]===best?' style="font-weight:800;color:var(--teal)"':""}>${c.n}</td><td class="r num">${$(v[0])}</td><td class="r num">${$(v[1])}</td><td class="r num">${$(v[2])}</td><td class="r num"${tot[i]===best?' style="font-weight:800;color:var(--teal)"':""}>${$(tot[i])}</td></tr>`}).join("")}).join("");
+let start="4";try{const s=localStorage.getItem("dc-days");if(D[s])start=s}catch(e){}
+render(start);
+}
+</script>
+</body>
+</html>
