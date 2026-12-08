@@ -129,7 +129,7 @@ tbody th{font-weight:700}
         <tr><th>Minimum booking</th><td>Not stated</td><td>3 days a week</td><td>2 days, at least 7 hours a day</td></tr>
         <tr><th>Fees effective</th><td>1 December 2026</td><td>18 January 2027</td><td>Not stated</td></tr>
         <tr><th>Promotion</th><td>Half price for 2 months</td><td>Half price for 6 months</td><td>3 months free in year one</td></tr>
-        <tr><th>Enrolment fee</th><td>$50</td><td>$50, non-refundable</td><td>Not stated</td></tr>
+        <tr><th>Enrolment fee</th><td>$50</td><td>$50, non-refundable</td><td>None</td></tr>
         <tr><th>Food</th><td>3 meals, hot lunch</td><td>Morning tea, lunch, afternoon tea</td><td>Not stated</td></tr>
         <tr><th>Nappies and formula</th><td>Not included</td><td>Not stated</td><td>Not stated</td></tr>
         <tr><th>Notice to leave or change</th><td>3 weeks</td><td>Not stated</td><td>Not stated</td></tr>
@@ -178,7 +178,7 @@ footer{border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
       <h3>Dreamcatchers</h3>
       <ul><li>Do you charge for public holidays and Christmas closure?</li><li>Does 3 or 4 days count as full time for the leave discount?</li><li>What does "session booking must be for 5 days" mean?</li><li>How much notice is needed to leave, and are nappies included?</li></ul>
       <h3>Reach for the Stars</h3>
-      <ul><li>What is the enrolment fee and notice period?</li><li>What are the fees from age 3?</li><li>What food is included, and are nappies included?</li></ul>
+      <ul><li>How much notice is needed to leave or change?</li><li>What are the fees from age 3?</li><li>What food is included, and are nappies included?</li></ul>
     </div>
     <div>
       <h2>How the costs were worked out</h2>
@@ -190,7 +190,7 @@ footer{border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
         <li>Little People: half price for about 8.7 weeks; no leave discount in year one, 2 free weeks from year two.</li>
         <li>Dreamcatchers: half price for 26 weeks; 2 weeks at 50% off each year. 5 days costs no more than the $360 full week.</li>
         <li>Reach for the Stars: 13 weeks free; 2 weeks at 50% off each year.</li>
-        <li>The $50 enrolment fee is included for Little People and Dreamcatchers. Reach for the Stars hasn't stated one.</li>
+        <li>The $50 enrolment fee is included for Little People and Dreamcatchers. Reach for the Stars has none.</li>
         <li>Not included: fee rises, odd sick days, nappies and formula.</li>
       </ul>
     </div>
@@ -200,7 +200,7 @@ footer{border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
 
 <script>
 {
-const C=[{n:"Little People",k:"lp"},{n:"Dreamcatchers",k:"dc"},{n:"Reach for the Stars",k:"rs",note:" + enrolment fee"}];
+const C=[{n:"Little People",k:"lp"},{n:"Dreamcatchers",k:"dc"},{n:"Reach for the Stars",k:"rs"}];
 const LPF={short:{2:175,3:230,4:260,5:295},medium:{2:200,3:250,4:280,5:310},long:{2:210,3:265,4:305,5:335}};
 const RSF={seven:{2:132,3:195,4:255,5:318},full:{2:186,3:273,4:356,5:377}};
 const $=n=>"$"+Math.round(n).toLocaleString("en-NZ");
