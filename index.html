@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Daycare Cost Comparison</title>
-<meta name="claude:search" content="A comparison of three early learning centres: Little People, Dreamcatchers and Reach for the Stars. Switch between 3, 4 and 5 days a week to see first-year, second-year and two-year costs as bars and tables. Also compares hours, minimum bookings, promotions, annual leave policies and questions to ask. Styled like a newspaper graphics page.">
+<meta name="claude:search" content="A comparison of three early learning centres: Little People, Dreamcatchers and Reach for the Stars. Choose 2 to 5 days a week and drop-off and pick-up times to see first-year, second-year and two-year costs as bars and tables. Also compares hours, minimum bookings, promotions, annual leave policies and questions to ask. Styled like a newspaper graphics page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -42,20 +42,27 @@ p{margin:0 0 12px;max-width:68ch}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .seg button:focus-visible{outline:3px solid var(--claret);outline-offset:-5px}
 .meta{color:var(--mute);font-size:14px}
+.tm{display:inline-flex;align-items:center;gap:8px;font-weight:700}
+.tm select{font:500 16px "Libre Franklin",sans-serif;min-height:44px;padding:0 10px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink)}
+.tm select:focus-visible{outline:3px solid var(--claret);outline-offset:2px}
+.seg button{padding:0 16px!important}
+@media(max-width:600px){.seg{width:100%}.seg button{flex:1;padding:0 6px!important}}
 </style>
 <header class="band top">
   <div class="wrap">
     <h1>Daycare comparison: what each centre really costs</h1>
     <p class="lede" id="lede"></p>
     <div class="ctl">
-      <span class="meta">Days a week, 8am to 4pm:</span>
       <div class="seg" role="group" aria-label="Days per week">
+        <button id="d2" data-d="2" aria-pressed="false">2 days</button>
         <button id="d3" data-d="3" aria-pressed="false">3 days</button>
         <button id="d4" data-d="4" aria-pressed="true">4 days</button>
         <button id="d5" data-d="5" aria-pressed="false">5 days</button>
       </div>
+      <label class="tm" for="ts">Drop-off <select id="ts"></select></label>
+      <label class="tm" for="te">Pick-up <select id="te"></select></label>
     </div>
-    <p class="meta">Child starts at 10 months, so under-3 fees apply for the whole two years.</p>
+    <p class="meta">Child starts at 10 months, so under-3 fees apply for the whole two years. Your choices are remembered on this device.</p>
   </div>
 </header>
 
@@ -71,6 +78,8 @@ p{margin:0 0 12px;max-width:68ch}
 .row.y2 .bar{background:var(--teal)}
 .co.win .tag{font-size:13px;font-weight:700;color:var(--bg);background:var(--teal);padding:2px 8px;border-radius:999px;margin-left:8px;vertical-align:2px}
 .row .v{text-align:right}
+.co.na h3{color:var(--mute)}
+.co.na p{color:var(--mute);font-size:14px;margin:0}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin-top:28px}
 .stat{background:var(--bg);padding:14px 16px}
 .stat b{display:block;font-size:clamp(24px,3.4vw,32px);font-weight:800;letter-spacing:-.02em}
@@ -79,6 +88,7 @@ p{margin:0 0 12px;max-width:68ch}
 <section class="band" style="padding-top:8px">
   <div class="wrap">
     <h2 id="charth">Two-year cost by centre</h2>
+    <p class="meta" id="sub"></p>
     <div class="chart" id="chart"></div>
     <div class="stats" id="stats"></div>
   </div>
@@ -95,8 +105,8 @@ tbody th{font-weight:700}
 </style>
 <section class="band alt">
   <div class="wrap">
-    <h2>Cost at every booking level</h2>
-    <p>Little People is cheapest at 4 and 5 days over two years. At 3 days the three centres finish within about $400 of each other.</p>
+    <h2 id="allh">Cost at every booking level</h2>
+    <p id="allp"></p>
     <div class="scroll">
       <table id="all">
         <thead><tr><th>Days</th><th>Centre</th><th class="r">Weekly fee</th><th class="r">Year 1</th><th class="r">Year 2</th><th class="r">Two years</th></tr></thead>
@@ -113,7 +123,8 @@ tbody th{font-weight:700}
       <thead><tr><th></th><th>Little People</th><th>Dreamcatchers</th><th>Reach for the Stars</th></tr></thead>
       <tbody>
         <tr><th>Opening hours</th><td>7:30am–5:30pm</td><td>7:00am–6:00pm</td><td>7:30am–6:00pm</td></tr>
-        <tr><th>Day type for 8am–4pm</th><td>Medium day (8 hours exactly)</td><td>Full day (short day is only 9am–3:30pm)</td><td>Full day (7-hour day is only 8:30am–3:30pm)</td></tr>
+        <tr><th id="dth">Day type you'd book</th><td id="dt-lp"></td><td id="dt-dc"></td><td id="dt-rs"></td></tr>
+        <tr><th>Day types</th><td>Short 6.5 hrs, medium 8 hrs, long 8.5–10 hrs</td><td>Short 9:00am–3:30pm, full 7:00am–6:00pm</td><td>7-hour 8:30am–3:30pm, full 7:30am–6:00pm</td></tr>
         <tr><th>How fees work</th><td>Flat weekly fee</td><td>Per day; a full week (5 days) costs the same as 4</td><td>Weekly fee by days booked</td></tr>
         <tr><th>Minimum booking</th><td>Not stated</td><td>3 days a week</td><td>2 days, at least 7 hours a day</td></tr>
         <tr><th>Fees effective</th><td>1 December 2026</td><td>18 January 2027</td><td>Not stated</td></tr>
@@ -173,10 +184,11 @@ footer{border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
       <h2>How the costs were worked out</h2>
       <ul>
         <li>Under-3 fees throughout, since the child starts at 10 months.</li>
+        <li>Each centre is priced on the cheapest day type that covers your drop-off and pick-up times.</li>
         <li>52 weeks paid each year, at today's fees. Months count as 4.33 weeks.</li>
         <li>2 weeks of planned holiday a year, taken after any promotion ends.</li>
         <li>Little People: half price for about 8.7 weeks; no leave discount in year one, 2 free weeks from year two.</li>
-        <li>Dreamcatchers: half price for 26 weeks; 2 weeks at 50% off each year.</li>
+        <li>Dreamcatchers: half price for 26 weeks; 2 weeks at 50% off each year. 5 days costs no more than the $360 full week.</li>
         <li>Reach for the Stars: 13 weeks free; 2 weeks at 50% off each year.</li>
         <li>The $50 enrolment fee is included for Little People and Dreamcatchers. Reach for the Stars hasn't stated one.</li>
         <li>Not included: fee rises, odd sick days, nappies and formula.</li>
@@ -189,35 +201,76 @@ footer{border-top:1px solid var(--rule);color:var(--mute);font-size:14px}
 <script>
 {
 const C=[{n:"Little People",k:"lp"},{n:"Dreamcatchers",k:"dc"},{n:"Reach for the Stars",k:"rs",note:" + enrolment fee"}];
-const D={
-3:{lp:[250,11967,12500],dc:[270,10310,13770],rs:[273,10374,13923]},
-4:{lp:[280,13397,14000],dc:[360,13730,18360],rs:[356,13528,18156]},
-5:{lp:[310,14827,15500],dc:[360,13730,18360],rs:[377,14326,19227]}};
-const L={
-3:"At 3 days a week, <b>all three centres cost about the same over two years</b>. Dreamcatchers and Reach for the Stars are about $1,600 cheaper in year one.",
-4:"At 4 days a week, <b>Little People is about $4,300–$4,700 cheaper over two years</b>. Year one is close at all three because of the promotions.",
-5:"At 5 days a week, <b>Dreamcatchers is cheapest in year one</b> because the 5th day is free. Little People is still about $1,760 cheaper over two years."};
-const $=n=>"$"+n.toLocaleString("en-NZ");
-const chart=document.getElementById("chart"),stats=document.getElementById("stats"),lede=document.getElementById("lede");
-const btns=[...document.querySelectorAll(".seg button")];
-function render(d){
-  const set=D[d],tot=C.map(c=>set[c.k][1]+set[c.k][2]),max=Math.max(...C.map(c=>Math.max(set[c.k][1],set[c.k][2]))),best=Math.min(...tot);
-  lede.innerHTML=L[d];
-  chart.innerHTML=C.map((c,i)=>{const v=set[c.k],w=tot[i]===best;
-    return `<div class="co${w?" win":""}"><h3><span>${c.n}${w?'<span class="tag">Cheapest</span>':""}</span><span class="num">${$(tot[i])}${c.note||""}</span></h3>
-    <div class="row"><span class="lab">Year 1</span><div class="track"><div class="bar" style="width:${v[1]/max*100}%"></div></div><span class="v num">${$(v[1])}</span></div>
-    <div class="row y2"><span class="lab">Year 2</span><div class="track"><div class="bar" style="width:${v[2]/max*100}%"></div></div><span class="v num">${$(v[2])}</span></div></div>`}).join("");
-  const y1=C.map(c=>set[c.k][1]),y1b=Math.min(...y1),y1c=C[y1.indexOf(y1b)].n;
-  const bi=tot.indexOf(best),gap=Math.max(...tot)-best;
-  stats.innerHTML=[[$(best),`Cheapest two years: ${C[bi].n}`],[$(gap),"Gap to the most expensive"],[$(y1b),`Cheapest year one: ${y1c}`],[$(Math.round(best/24)),"About a month, cheapest centre"]].map(s=>`<div class="stat"><b class="num">${s[0]}</b><span>${s[1]}</span></div>`).join("");
-  btns.forEach(b=>b.setAttribute("aria-pressed",b.dataset.d==d));
-  try{localStorage.setItem("dc-days",d)}catch(e){}
+const LPF={short:{2:175,3:230,4:260,5:295},medium:{2:200,3:250,4:280,5:310},long:{2:210,3:265,4:305,5:335}};
+const RSF={seven:{2:132,3:195,4:255,5:318},full:{2:186,3:273,4:356,5:377}};
+const $=n=>"$"+Math.round(n).toLocaleString("en-NZ");
+const ft=t=>{const h=Math.floor(t),m=Math.round((t-h)*60),hh=h>12?h-12:h;return hh+":"+String(m).padStart(2,"0")+(h>=12?"pm":"am")};
+function price(k,d,s,e){
+  const len=e-s;
+  if(k=="lp"){
+    if(s<7.5||e>17.5)return{err:"Open 7:30am–5:30pm only"};
+    const t=len<=6.5?"short":len<=8?"medium":len<=10?"long":null;
+    if(!t)return{err:"Longest day is 10 hours"};
+    const w=LPF[t][d];
+    return{w,type:{short:"Short day (6.5 hrs)",medium:"Medium day (8 hrs)",long:"Long day (up to 10 hrs)"}[t],y1:52*w-w/2*(52/6)+50,y2:52*w-2*w};
+  }
+  if(k=="dc"){
+    if(d<3)return{err:"Minimum 3 days a week"};
+    if(s<7||e>18)return{err:"Open 7:00am–6:00pm only"};
+    const sh=s>=9&&e<=15.5,r=sh?85:90,w=d==5?Math.min(5*r,360):d*r;
+    return{w,type:sh?"Short day (9:00am–3:30pm)":"Full day (7:00am–6:00pm)",y1:52*w-w/2*26-w+50,y2:52*w-w};
+  }
+  if(s<7.5||e>18)return{err:"Open 7:30am–6:00pm only"};
+  const sv=s>=8.5&&e<=15.5,w=RSF[sv?"seven":"full"][d];
+  return{w,type:sv?"7-hour day (8:30am–3:30pm)":"Full day (7:30am–6:00pm)",y1:52*w-13*w-w,y2:52*w-w};
 }
-btns.forEach(b=>b.addEventListener("click",()=>render(b.dataset.d)));
-document.querySelector("#all tbody").innerHTML=[3,4,5].map(d=>{const set=D[d],tot=C.map(c=>set[c.k][1]+set[c.k][2]),best=Math.min(...tot);
-  return C.map((c,i)=>{const v=set[c.k];return `<tr${i==0?' style="border-top:2px solid var(--ink)"':""}><td>${i==0?d+" days":""}</td><td${tot[i]===best?' style="font-weight:800;color:var(--teal)"':""}>${c.n}</td><td class="r num">${$(v[0])}</td><td class="r num">${$(v[1])}</td><td class="r num">${$(v[2])}</td><td class="r num"${tot[i]===best?' style="font-weight:800;color:var(--teal)"':""}>${$(tot[i])}</td></tr>`}).join("")}).join("");
-let start="4";try{const s=localStorage.getItem("dc-days");if(D[s])start=s}catch(e){}
-render(start);
+const el=id=>document.getElementById(id);
+const ts=el("ts"),te=el("te"),btns=[...document.querySelectorAll(".seg button")];
+let st={d:4,s:8,e:16};
+try{const v=JSON.parse(localStorage.getItem("dc-plan")||"null");if(v&&v.d>=2&&v.d<=5&&v.s<v.e)st=v}catch(x){}
+const opts=[];for(let t=7;t<=18;t+=.5)opts.push(t);
+ts.innerHTML=opts.filter(t=>t<18).map(t=>`<option value="${t}">${ft(t)}</option>`).join("");
+te.innerHTML=opts.filter(t=>t>7).map(t=>`<option value="${t}">${ft(t)}</option>`).join("");
+function render(){
+  const{d,s,e}=st;
+  ts.value=s;te.value=e;
+  btns.forEach(b=>b.setAttribute("aria-pressed",b.dataset.d==d));
+  const span=`${ft(s)} to ${ft(e)}`;
+  el("sub").textContent=`${d} days a week, ${span}`;
+  if(e<=s){el("lede").textContent="Pick-up needs to be after drop-off.";el("chart").innerHTML="";el("stats").innerHTML="";return}
+  const R=C.map(c=>({...c,...price(c.k,d,s,e)})),ok=R.filter(r=>!r.err);
+  ok.forEach(r=>{r.y1=Math.round(r.y1);r.y2=Math.round(r.y2);r.t=r.y1+r.y2});
+  const best=ok.length?Math.min(...ok.map(r=>r.t)):0,max=ok.length?Math.max(...ok.flatMap(r=>[r.y1,r.y2])):1;
+  el("chart").innerHTML=R.map(r=>{
+    if(r.err)return `<div class="co na"><h3><span>${r.n}</span><span>Not available</span></h3><p>${r.err}</p></div>`;
+    const w=r.t===best&&ok.length>1;
+    return `<div class="co${w?" win":""}"><h3><span>${r.n}${w?'<span class="tag">Cheapest</span>':""}</span><span class="num">${$(r.t)}${r.note||""}</span></h3>
+    <div class="row"><span class="lab">Year 1</span><div class="track"><div class="bar" style="width:${r.y1/max*100}%"></div></div><span class="v num">${$(r.y1)}</span></div>
+    <div class="row y2"><span class="lab">Year 2</span><div class="track"><div class="bar" style="width:${r.y2/max*100}%"></div></div><span class="v num">${$(r.y2)}</span></div></div>`}).join("");
+  if(!ok.length){el("lede").textContent="None of the centres can cover these times.";el("stats").innerHTML=""}
+  else{
+    const b=ok.find(r=>r.t===best),y1b=ok.reduce((a,r)=>r.y1<a.y1?r:a),gap=Math.max(...ok.map(r=>r.t))-best;
+    let l=`At ${d} days a week, ${span}, `;
+    l+=ok.length<2?`<b>only ${b.n} can take you</b>.`:gap<600?`<b>all ${ok.length} centres cost about the same over two years</b>, within ${$(gap)}.`:`<b>${b.n} is cheapest over two years</b>, by up to ${$(gap)}.`;
+    if(ok.length>1)l+=y1b===b?` It is also cheapest in year one.`:` In year one, ${y1b.n} is cheapest at ${$(y1b.y1)}.`;
+    el("lede").innerHTML=l;
+    el("stats").innerHTML=[[$(best),`Cheapest two years: ${b.n}`],[$(gap),"Gap to the most expensive"],[$(y1b.y1),`Cheapest year one: ${y1b.n}`],[$(best/24),"About a month, cheapest centre"]].map(x=>`<div class="stat"><b class="num">${x[0]}</b><span>${x[1]}</span></div>`).join("");
+  }
+  R.forEach(r=>el("dt-"+r.k).textContent=r.err?"Not available: "+r.err.toLowerCase():r.type+", "+$(r.w)+"/week");
+  el("dth").textContent=`Day type for ${span}`;
+  el("allh").textContent=`Cost at every booking level, ${span}`;
+  el("allp").textContent="Weekly fee and costs for 2 to 5 days a week at the times you picked. The cheapest over two years is highlighted.";
+  el("all").querySelector("tbody").innerHTML=[2,3,4,5].map(n=>{
+    const Q=C.map(c=>({...c,...price(c.k,n,s,e)}));Q.forEach(q=>{if(!q.err){q.y1=Math.round(q.y1);q.y2=Math.round(q.y2);q.t=q.y1+q.y2}});
+    const okq=Q.filter(q=>!q.err),bq=okq.length?Math.min(...okq.map(q=>q.t)):-1;
+    return Q.map((q,i)=>{const top=i==0?' style="border-top:2px solid var(--ink)"':"",hi=' style="font-weight:800;color:var(--teal)"',isb=!q.err&&q.t===bq&&okq.length>1;
+      return `<tr${top}><td>${i==0?n+" days":""}</td><td${isb?hi:""}>${q.n}</td>`+(q.err?`<td colspan="4" class="meta">${q.err}</td>`:`<td class="r num">${$(q.w)}</td><td class="r num">${$(q.y1)}</td><td class="r num">${$(q.y2)}</td><td class="r num"${isb?hi:""}>${$(q.t)}</td>`)+`</tr>`}).join("")}).join("");
+  try{localStorage.setItem("dc-plan",JSON.stringify(st))}catch(x){}
+}
+btns.forEach(b=>b.addEventListener("click",()=>{st.d=+b.dataset.d;render()}));
+ts.addEventListener("change",()=>{st.s=+ts.value;if(st.e<=st.s)st.e=Math.min(18,st.s+.5);render()});
+te.addEventListener("change",()=>{st.e=+te.value;if(st.s>=st.e)st.s=Math.max(7,st.e-.5);render()});
+render();
 }
 </script>
 </body>
